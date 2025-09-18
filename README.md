@@ -1,58 +1,61 @@
-# Simple Voice RAG Agent
+# Voice RAG Agent
 
-A simple voice-based Retrieval-Augmented Generation (RAG) agent that can listen to your questions and provide answers using a knowledge base. Now with PDF document support!
+A sophisticated voice-based Retrieval-Augmented Generation (RAG) agent with LangChain FAISS, Whisper STT, OpenAI TTS, and YAML configuration. Features modular architecture for document processing and intelligent voice interactions.
 
 ## Features
 
 - **Whisper-powered voice input** (speech-to-text)
-- RAG system with document retrieval
+- **LangChain FAISS vector store** with metadata filtering
 - **PDF document indexing and search**
-- LLM-powered response generation
+- **LLM-powered response generation**
 - **OpenAI TTS voice output** (text-to-speech)
+- **YAML configuration** for easy parameter tuning
+- **Modular architecture** with separate components
+- **Persistent vector storage**
+- **Advanced similarity search** with filtering
 - Text-based interface for testing
-- **Persistent FAISS index storage**
-- Simple and easy to use
 
-## Setup
+## Quick Start
 
-### Option 1: Quick Setup (Recommended)
-1. Run the setup script:
+1. **Install dependencies:**
 ```bash
-./setup_environment.sh
+pip install -r requirements.txt
 ```
 
-### Option 2: Manual Setup
-1. Activate the quantum conda environment:
+2. **Set up your OpenAI API key:**
 ```bash
-conda activate quantum
+# Create .env file with your API key
+echo "OPENAI_API_KEY=your_api_key_here" > .env
 ```
 
-2. Install dependencies:
+3. **Run the voice agent:**
 ```bash
-conda install -c conda-forge SpeechRecognition python-dotenv openai sentence-transformers faiss-cpu -y
-pip install pyttsx3 PyPDF2 pyaudio
+python main.py
 ```
 
-3. Set up your OpenAI API key:
-   - The `.env` file is already created with your API key
+## Configuration
 
-4. Run the agent:
-```bash
-python voice_rag_agent.py
+The system uses `config.yaml` for easy customization:
+
+```yaml
+# Document Processing Settings
+document_processing:
+  chunk_size: 300          # Size of text chunks for embedding
+  chunk_overlap: 50        # Overlap between chunks
+  max_chunks_per_document: 50
+
+# Voice Settings
+voice:
+  whisper_model: "base"    # tiny, base, small, medium, large
+  tts_voice: "alloy"       # alloy, echo, fable, onyx, nova, shimmer
+  recording_duration: 5
+
+# LLM Settings
+llm:
+  model: "gpt-4"
+  max_tokens: 200
+  temperature: 0.1
 ```
-
-### Daily Usage
-To activate the environment each time you work on this project:
-```bash
-./activate_env.sh
-```
-
-## How it works
-
-1. **Voice Input**: The agent listens to your voice and converts it to text
-2. **RAG System**: It searches through a knowledge base to find relevant information
-3. **LLM Processing**: Uses OpenAI's GPT to generate a response based on the retrieved context
-4. **Voice Output**: Converts the response back to speech
 
 ## Usage
 
@@ -63,7 +66,6 @@ python main.py
 - Uses OpenAI Whisper for speech-to-text
 - Uses OpenAI TTS for text-to-speech
 - High accuracy and excellent voice quality
-- Supports multiple Whisper models and TTS voices
 - Speak your questions naturally
 - Say "quit", "exit", "stop", or "goodbye" to end the session
 
@@ -82,30 +84,22 @@ python manage.py
 - Rebuild index (when PDFs are updated)
 - Test search functionality
 
-### Quick PDF Search Test
+### Advanced Search Testing
 ```bash
-python test_pdf_search.py
+python test_search.py
 ```
-- Interactive text-based interface for testing PDF search
-- Ask questions about your PDF documents
-
-### Whisper Component Testing
-```bash
-python test_whisper.py
-```
-- Test Whisper speech-to-text and text-to-speech components
-- Try different TTS voices
+- Test LangChain similarity search with metadata filtering
+- Example: Filter by source file or file type
 
 ## PDF Document Support
 
-The agent automatically indexes all PDF files in the `data/` folder with **persistent disk storage**:
+The agent automatically indexes all PDF files in the `data/` folder:
 
 1. **Add PDFs**: Place PDF files in the `data/` folder
-2. **Automatic Indexing**: The agent will automatically process and index PDFs on first run
-3. **Disk Storage**: FAISS index is saved to disk for fast loading on subsequent runs
-4. **Smart Chunking**: PDFs are split into overlapping chunks for better retrieval
-5. **Source Tracking**: Each result shows which PDF and chunk it came from
-6. **Fast Loading**: Subsequent runs load the pre-built index from disk (much faster!)
+2. **Automatic Indexing**: The agent processes and indexes PDFs on first run
+3. **Persistent Storage**: LangChain FAISS index saved to disk
+4. **Smart Chunking**: PDFs split into overlapping chunks for better retrieval
+5. **Metadata Tracking**: Each result shows source file and chunk information
 
 ### Example PDF Queries
 - "What medical information is available?"
@@ -113,45 +107,28 @@ The agent automatically indexes all PDF files in the `data/` folder with **persi
 - "What treatments are mentioned?"
 - "Search for diagnosis information"
 
-## Index Management
-
-The system creates three files in the `data/` folder for persistent storage:
-- `faiss_index.index` - FAISS vector index
-- `faiss_index.docs` - Document text storage
-- `faiss_index.embeddings` - Embedding vectors
-
-**When to rebuild the index:**
-- After adding new PDF files
-- After modifying existing PDFs
-- If you encounter any indexing issues
-
-**Performance:**
-- First run: Processes PDFs and builds index (slower)
-- Subsequent runs: Loads pre-built index from disk (much faster!)
-
 ## Project Structure
 
-The project follows a modular architecture:
-
 ```
-quantumloop/
+voiceagent/
 ├── main.py                 # Main entry point
 ├── test.py                 # Test script entry point
 ├── manage.py               # Index management entry point
+├── config.yaml             # YAML configuration
 ├── requirements.txt        # Dependencies
 ├── README.md              # Documentation
 ├── .env                   # Environment variables
 ├── src/                   # Source code
 │   ├── core/              # Core configuration
-│   │   ├── config.py      # Configuration settings
-│   │   └── prompts.py     # All system prompts and messages
+│   │   ├── config.py      # Configuration loader
+│   │   └── prompts.py     # System prompts and messages
 │   ├── voice/             # Voice processing
 │   │   ├── stt_whisper.py # Speech-to-text (Whisper)
 │   │   └── tts_openai.py  # Text-to-speech (OpenAI TTS)
 │   ├── llm/               # LLM clients
 │   │   └── llm_openai.py  # OpenAI LLM client
 │   ├── storage/           # Vector storage
-│   │   └── vector_store.py # FAISS vector database
+│   │   └── vector_store.py # LangChain FAISS vector database
 │   ├── utils/             # Utilities
 │   │   └── document_processor.py # PDF processing
 │   ├── voice_rag_agent.py # Main agent orchestrator
@@ -160,10 +137,42 @@ quantumloop/
 └── data/                  # PDF documents and index storage
 ```
 
+## Advanced Features
+
+### LangChain Integration
+- Uses `langchain_community.vectorstores.FAISS`
+- Advanced similarity search with metadata filtering
+- Built-in document management and retrieval
+
+### YAML Configuration
+- Easy parameter tuning without code changes
+- Comprehensive configuration options
+- Hot-reload support (restart required)
+
+### Metadata Filtering
+```python
+# Search with metadata filter
+results = vector_store.similarity_search(
+    "medical information", 
+    k=2, 
+    filter={"source": "medicaldata.pdf"}
+)
+```
+
 ## Customization
 
-You can add your own documents to the knowledge base by:
 1. **PDFs**: Place them in the `data/` folder and rebuild the index
-2. **Text**: Modify the `load_sample_documents()` method in `vector_store.py`
-3. **Custom Sources**: Extend the `load_pdf_documents()` method for other file types
-4. **Prompts**: Edit `prompts.py` to customize system messages and prompts
+2. **Configuration**: Edit `config.yaml` for parameter tuning
+3. **Prompts**: Edit `src/core/prompts.py` for system messages
+4. **Models**: Change embedding model or LLM in `config.yaml`
+
+## Requirements
+
+- Python 3.8+
+- OpenAI API key
+- Microphone permissions
+- Internet connection for model downloads
+
+## License
+
+This project is open source and available under the MIT License.
