@@ -1,0 +1,53 @@
+# Voice RAG Agent Configuration
+# Edit these parameters to customize the system behavior
+
+# Document Processing Settings
+document_processing:
+  chunk_size: 300          # Size of text chunks for embedding
+  chunk_overlap: 50       # Overlap between chunks for better context
+  max_chunks_per_document: 50  # Maximum chunks per document
+
+# Vector Store Settings
+vector_store:
+  embedding_model: "all-MiniLM-L6-v2"  # Sentence transformer model
+  index_path: "data/faiss_index"       # Path to store FAISS index
+  similarity_threshold: 0.2            # Minimum similarity score for results
+  max_results: 5                       # Maximum number of results to return
+
+# Search Settings
+search:
+  default_top_k: 3                     # Default number of results
+  max_search_results: 10               # Maximum results for filtering
+  enable_metadata_filtering: true      # Enable metadata-based filtering
+
+# Voice Settings
+voice:
+  whisper_model: "base"                # Whisper model size (tiny, base, small, medium, large)
+  tts_voice: "alloy"                   # OpenAI TTS voice (alloy, echo, fable, onyx, nova, shimmer)
+  recording_duration: 5                # Default recording duration in seconds
+  max_recording_duration: 10           # Maximum recording duration
+
+# LLM Settings
+llm:
+  model: "gpt-4"                       # OpenAI model to use
+  max_tokens: 200                      # Maximum tokens in response
+  temperature: 0.1                     # Response creativity (0.0 to 1.0)
+  system_prompt: "You are a helpful AI assistant that answers questions based on provided context."
+
+# File Processing
+file_processing:
+  supported_formats: ["pdf"]           # Supported file formats
+  data_folder: "data"                  # Folder containing documents
+  auto_process_new_files: true         # Automatically process new files
+
+# Performance Settings
+performance:
+  enable_caching: true                 # Enable embedding caching
+  batch_size: 32                       # Batch size for processing
+  max_workers: 4                       # Maximum worker threads
+
+# Logging Settings
+logging:
+  level: "INFO"                        # Logging level (DEBUG, INFO, WARNING, ERROR)
+  log_file: "logs/agent.log"           # Log file path
+  enable_console_logging: true         # Enable console logging
